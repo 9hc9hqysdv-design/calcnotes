@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CalcNotes</title>
+
+<style>
+:root {
+    --bg: #0b0b0b;
+    --panel: #141414;
+    --btn: #1f1f1f;
+    --btn-func: #2b2b2b;
+    --accent: #8a5a12;
+    --text: #f1f1f1;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(circle at top, #111, #000);
+    font-family: system-ui, -apple-system, Arial, sans-serif;
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.app {
+    width: 340px;
+    height: 640px;
+    background: var(--bg);
+    border-radius: 26px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+    overflow: hidden;
+    position: relative;
+}
+
+/* HEADER */
+.header {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 16px;
+}
+
+.menu {
+    font-size: 26px;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* DISPLAY */
+.display {
+    font-size: 56px;
+    text-align: right;
+    padding: 10px 20px;
+    min-height: 70px;
+}
+
+/* CALCULATOR */
+.calc {
+    padding: 16px;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+button {
+    height: 70px;
+    border-radius: 18px;
+    border: none;
+    background: var(--btn);
+    color: var(--text);
+    font-size: 24px;
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+.func { background: var(--btn-func); }
+.op { background: var(--accent); }
+.zero { grid-column: span 2; }
+
+/* NOTES PANEL */
+.notes {
+    position: absolute;
+    inset: 0;
+    background: var(--panel);
+    padding: 16px;
+    display: none;
+    flex-direction: column;
+}
+
+.notes h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.notes textarea {
+    flex: 1;
+    background: #0f0f0f;
+    color: var(--text);
+    border: none;
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 16px;
+    resize: none;
+    outline: none;
+}
+
+.close {
+    text-align: right;
+    margin-bottom: 6px;
+    cursor: pointer;
+    opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="menu" onclick="toggleNotes()">⋯</div>
+    </div>
+
+    <!-- DISPLAY -->
+    <div id="display" class="display">0</div>
+
+    <!-- CALCULATOR -->
+    <div class="calc">
+        <div class="buttons">
+            <button class="func" onclick="clearAll()">AC</button>
+            <button class="func" onclick="toggleSign()">±</button>
+            <button class="func" onclick="percent()">%</button>
+            <button class="op" onclick="operator('/')">÷</button>
+
+            <button onclick="number(7)">7</button>
+            <button onclick="number(8)">8</button>
+            <button onclick="number(9)">9</button>
+            <button class="op" onclick="operator('*')">×</button>
+
+            <button onclick="number(4)">4</button>
+            <button onclick="number(5)">5</button>
+            <button onclick="number(6)">6</button>
+            <button class="op" onclick="operator('-')">−</button>
+
+            <button onclick="number(1)">1</button>
+            <button onclick="number(2)">2</button>
+            <button onclick="number(3)">3</button>
+            <button class="op" onclick="operator('+')">+</button>
+
+            <button class="zero" onclick="number(0)">0</button>
+            <button onclick="dot()">.</button>
+            <button class="op" onclick="equals()">=</button>
+        </div>
+    </div>
+
+    <!-- NOTES -->
+    <div id="notes" class="notes">
+        <div class="close" onclick="toggleNotes()">✕</div>
+        <h2>Notizen</h2>
+        <textarea id="noteText" placeholder="Schreibe hier…"></textarea>
+    </div>
+
+</div>
+
+<script>
+let current = "";
+let expression = "";
+
+const display = document.getElementById("display");
+const notes = document.getElementById("notes");
+const noteText = document.getElementById("noteText");
+
+// Rechner
+function update() {
+    display.textContent = current || "0";
+}
+
+function number(n) {
+    current += n;
+    update();
+}
+
+function dot() {
+    if (!current.includes(".")) {
+        current += ".";
+        update();
+    }
+}
+
+function operator(op) {
+    if (!current) return;
+    expression += current + op;
+    current = "";
+}
+
+function equals() {
+    if (!current) return;
+    try {
+        current = eval(expression + current).toString();
+        expression = "";
+        update();
+    } catch {
+        clearAll();
+    }
+}
+
+function clearAll() {
+    current = "";
+    expression = "";
+    update();
+}
+
+function toggleSign() {
+    if (current) {
+        current = (-parseFloat(current)).toString();
+        update();
+    }
+}
+
+function percent() {
+    if (current) {
+        current = (parseFloat(current) / 100).toString();
+        update();
+    }
+}
+
+// Notizen
+function toggleNotes() {
+    notes.style.display = notes.style.display === "flex" ? "none" : "flex";
+}
+
+// Auto-Save
+noteText.value = localStorage.getItem("notes") || "";
+noteText.addEventListener("input", () => {
+    localStorage.setItem("notes", noteText.value);
+});
+</script>
+
+</body>
+</html>
